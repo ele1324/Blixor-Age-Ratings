@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blixor Age Ratings</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  body { 
+    font-family: 'Roboto', Arial, sans-serif; 
+    background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    height: 100vh; 
+    margin: 0;
+    color: #333;
+  }
+  .container { 
+    background: rgba(255,255,255,0.95); 
+    padding: 30px; 
+    border-radius: 20px; 
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3); 
+    max-width: 450px; 
+    text-align: center; 
+    animation: fadeIn 1s ease-out;
+  }
+  h1 { 
+    color: #007bff; 
+    text-shadow: 1px 1px 5px #fff;
+    margin-bottom: 20px;
+    font-weight: 700;
+  }
+  button { 
+    padding: 12px 25px; 
+    margin: 10px 5px; 
+    cursor: pointer; 
+    border: none; 
+    border-radius: 10px; 
+    background: linear-gradient(45deg, #ff6ec4, #7873f5); 
+    color: white; 
+    font-size: 16px; 
+    font-weight: 500;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+  }
+  button:hover { 
+    transform: scale(1.05); 
+    box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+  }
+  .result { 
+    margin-top: 30px; 
+    font-weight: 700; 
+    font-size: 20px; 
+    padding: 15px; 
+    border-radius: 15px;
+    background: #f0f8ff;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+  }
+  .rating-img { 
+    max-width: 150px; 
+    margin-top: 20px; 
+    border-radius: 10px; 
+    box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+  }
+  #download-btn { 
+    display: block; 
+    margin: 15px auto 0; 
+    padding: 10px 20px; 
+    font-weight: 500;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px);}
+    to { opacity: 1; transform: translateY(0);}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Blixor Age Ratings</h1>
+  <h4>Free age ratings given immediately</h4>
+  <div id="question-container">
+    <p id="question"></p>
+    <div id="answers"></div>
+  </div>
+  <div class="result" id="result">
+    <img id="rating-image" class="rating-img" src="" alt="" style="display:none;">
+    <a id="download-btn" href="#" download style="display:none;">
+      <button>Download Image</button>
+    </a>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { question: "Does your game or film have violence?", options: ["None", "Mild cartoonish", "Realistic"], scores: [0, 1, 2] },
+  { question: "Is there any sexual content?", options: ["No", "Mild suggestive", "Explicit"], scores: [0, 2, 3] },
+  { question: "Is there strong language?", options: ["No", "Some", "Lots"], scores: [0, 1, 2] },
+  { question: "Does it have scary/horror content?", options: ["No", "Mild", "Intense"], scores: [0, 1, 2] },
+  { question: "Is gambling or drugs present?", options: ["No", "Implied", "Explicit"], scores: [0, 1, 2] }
+];
+
+const ratingImages = {
+  "E": "https://uploads.onecompiler.io/446bh8s9g/447pn8tqv/Everybody.png",
+  "10+": "https://uploads.onecompiler.io/446bh8s9g/447pn8tqv/10+.png",
+  "T": "https://uploads.onecompiler.io/446bh8s9g/447pn8tqv/T.png",
+  "MA": "https://uploads.onecompiler.io/446bh8s9g/447pn8tqv/MA.png",
+  "AO": "https://uploads.onecompiler.io/446bh8s9g/447pn8tqv/A.png"
+};
+
+let currentQuestion = 0;
+let score = 0;
+
+function showQuestion() {
+  const q = questions[currentQuestion];
+  document.getElementById('question').textContent = q.question;
+  const answersDiv = document.getElementById('answers');
+  answersDiv.innerHTML = '';
+  q.options.forEach((option, index) => {
+    const btn = document.createElement('button');
+    btn.textContent = option;
+    btn.onclick = () => selectAnswer(q.scores[index]);
+    answersDiv.appendChild(btn);
+  });
+}
+
+function selectAnswer(value) {
+  score += value;
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  let rating = '';
+  if (score <= 2) rating = 'E';
+  else if (score <= 4) rating = '10+';
+  else if (score <= 6) rating = 'T';
+  else if (score <= 8) rating = 'MA';
+  else rating = 'AO';
+  
+  document.getElementById('question-container').style.display = 'none';
+  
+  const resultDiv = document.getElementById('result');
+  const img = document.getElementById('rating-image');
+  const downloadBtn = document.getElementById('download-btn');
+
+  img.src = ratingImages[rating];
+  img.style.display = 'block';
+  
+  downloadBtn.href = ratingImages[rating];
+  downloadBtn.style.display = 'block';
+
+  resultDiv.insertAdjacentHTML('afterbegin', `<p>Suggested rating: ${rating}</p>`);
+}
+
+showQuestion();
+</script>
+</body>
+</html>
